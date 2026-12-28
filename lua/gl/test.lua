@@ -247,12 +247,13 @@ function TestRun:handle_line(bufnr, decoded)
   end
 end
 
-function TestRun:find_test_case(line)
+function TestRun:find_test_case(line, bufnr)
+  bufnr = bufnr or TestRun._current_bufnr or 0
   local row = line - 1
 
-  while row > 0 do
+  while row >= 0 do
     for _, test_case in pairs(self.cases) do
-      if test_case:get_start_row() == row then
+      if test_case:get_start_row(bufnr) == row then
         return test_case
       end
     end
@@ -298,7 +299,7 @@ function TestRun.toggle_display()
   test_case:toggle_output(TestRun._current_bufnr)
 
   if not test_case.displayed then
-    vim.api.nvim_win_set_cursor(0, { test_case:get_start_row() + 1, 0 })
+    vim.api.nvim_win_set_cursor(0, { test_case:get_start_row(TestRun._current_bufnr) + 1, 0 })
   end
 end
 
