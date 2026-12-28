@@ -39,18 +39,21 @@ M.display = function(lenses, bufnr, client_id)
   api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
 
   local num_lines = api.nvim_buf_line_count(bufnr)
-  for i = 0, num_lines do
-    local line_lenses = lenses_by_lnum[i] or {}
-    local chunks = { { "> ", "NonText" } }
+  for i, line_lenses in pairs(lenses_by_lnum) do
     local num_line_lenses = #line_lenses
-    for j, lens in ipairs(line_lenses) do
-      local text = lens.command and lens.command.title or "Unresolved lens ..."
-      table.insert(chunks, { text, "NonText" })
-      if j < num_line_lenses then
-        table.insert(chunks, { " | ", "LspCodeLensSeparator" })
+    if i >= 0 and i <= num_lines and num_line_lenses > 0 then
+      local chunks = { { "> ", "NonText" } }
+      local n = 1
+      for j = 1, num_line_lenses do
+        local lens = line_lenses[j]
+        local text = lens.command and lens.command.title or "Unresolved lens ..."
+        n = n + 1
+        chunks[n] = { text, "NonText" }
+        if j < num_line_lenses then
+          n = n + 1
+          chunks[n] = { " | ", "LspCodeLensSeparator" }
+        end
       end
-    end
-    if #chunks > 1 then
       api.nvim_buf_set_extmark(bufnr, ns, i, 0, {
         hl_mode = "combine",
         virt_text = {},
